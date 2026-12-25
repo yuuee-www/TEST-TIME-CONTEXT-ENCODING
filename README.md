@@ -41,7 +41,7 @@ The reason is that, for in-context learning, the original example is still there
 <a id="method"></a>
 <h3><img src="assets/title-method.svg" width="100%" alt="Method"></h3>
 
-So how can we turn pure memorization into **retrieval**? We propose [**Addressable Context Encoding (ACE)**](https://arxiv.org/abs/2610.17686).
+So how can we turn pure memorization into **retrieval**? We propose <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-full.svg" height="22" align="absmiddle" alt="Addressable Context Encoding (ACE)"></a>.
 
 During encoding, we give each context a <img src="assets/uid.svg" height="22" align="absmiddle" alt="unique identifier (UID)"> and train the model to recall the context from its <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">. At inference, we remove the context and put the same <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID"> in front of the question. Since the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID"> is tied to the context during encoding, **it works as a key that the model uses to look the context up**.
 
@@ -49,14 +49,14 @@ During encoding, we give each context a <img src="assets/uid.svg" height="22" al
   <img src="assets/method.svg" width="100%" alt="Basic paradigm: train on the context alone; given only the question, nothing is recalled and the answer is USD, which is wrong. ACE: train the model to map the UID to the context; given the UID and the question, the model recalls the context and answers Zambian kwacha, which is correct.">
 </p>
 
-[**ACE+**](https://arxiv.org/abs/2610.17686) further adds **prompting**, a short instruction during inference that tells the model to use the context identified by the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">.
+<a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> further adds **prompting**, a short instruction during inference that tells the model to use the context identified by the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">.
 
 <a id="ced"></a>
 <h3><img src="assets/title-ced.svg" width="100%" alt="CED Results"></h3>
 
-We propose **Context Encoding Diagnostic (CED)**, a controlled benchmark that tests different abilities of [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686): **Recall** (answer from the context), **Recognition** (repeat the context), **Continuation** (answer an encoded question), **Counterfact** (follow the context over prior knowledge), and **Retention** (keep prior knowledge, tested on MMLU). The data is in [`ced/`](ced).
+We propose **Context Encoding Diagnostic (CED)**, a controlled benchmark that tests different abilities of <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a>: **Recall** (answer from the context), **Recognition** (repeat the context), **Continuation** (answer an encoded question), **Counterfact** (follow the context over prior knowledge), and **Retention** (keep prior knowledge, tested on MMLU). The data is in [`ced/`](ced).
 
-We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) on CED. Both are much better than the basic paradigm at using the encoded context. The average accuracy of [**ACE**](https://arxiv.org/abs/2610.17686) is **more than 4 times** as high for all three models, and about **10 times** as high for Qwen3.5-4B. On Retention, all methods stay close to the original model, so encoding hardly affects what the model already knows.
+We tested <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> on CED. Both are much better than the basic paradigm at using the encoded context. The average accuracy of <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> is **more than 4 times** as high for all three models, and about **10 times** as high for Qwen3.5-4B. On Retention, all methods stay close to the original model.
 
 <p align="center">
   <img src="assets/results-radar.svg" width="88%" alt="Accuracy (%) on the five CED tasks for Qwen3.5-4B, 9B, and 27B, comparing standard inference, the basic paradigm, ACE, and ACE+. Each axis runs from 0 at the center to 100 at the outer pentagon.">
@@ -67,7 +67,15 @@ We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arx
 <br>
 
 ```bash
-# Coming soon
+# Example: ACE on Recall and Recognition with Qwen3.5-4B
+python run.py \
+  --model Qwen/Qwen3.5-4B \
+  --data ced/recall_recognition.jsonl \
+  --method ace \
+  --out runs/ced/ace
+
+# --method: basic, ace, or ace+
+# --data:   ced/recall_recognition.jsonl, ced/continuation.jsonl, or ced/counterfact.jsonl
 ```
 
 </details>
@@ -75,9 +83,9 @@ We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arx
 <a id="real-world"></a>
 <h3><img src="assets/title-realworld.svg" width="100%" alt="Real-World Results"></h3>
 
-We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) on three real-world tasks: [needle in a haystack (NIAH)](https://arxiv.org/abs/2404.06654), [code completion (LCC)](https://arxiv.org/abs/2306.14893), and [news summarization (MultiNews)](https://arxiv.org/abs/1906.01749).
+We tested <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> on three real-world tasks: <img src="https://cdn.simpleicons.org/github/181717/f0f6fc" height="16" align="absmiddle" alt="GitHub"> [needle in a haystack (NIAH)](https://github.com/NVIDIA/RULER), <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" height="18" align="absmiddle" alt="Hugging Face"> [code completion (LCC)](https://huggingface.co/datasets/zai-org/LongBench), and <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" height="18" align="absmiddle" alt="Hugging Face"> [news summarization (MultiNews)](https://huggingface.co/datasets/zai-org/LongBench).
 
-On NIAH-1, [**ACE**](https://arxiv.org/abs/2610.17686) reaches **at least 91%** for all three Qwen3.5 models. On the harder NIAH-2 and NIAH-3, the basic paradigm gets **at most 9%**, while [**ACE**](https://arxiv.org/abs/2610.17686) reaches **up to 58%**. On LCC and MultiNews, both [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) are **better than the basic paradigm** for all three models. The figure shows the scores relative to standard inference (100), which keeps the context in the input.
+On NIAH-1, <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> reaches **at least 91%** for all three Qwen3.5 models. On the harder NIAH-2 and NIAH-3, the basic paradigm gets **at most 9%**, while <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> reaches **up to 58%**. On LCC and MultiNews, both <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> are **better than the basic paradigm** for all three models.
 
 <p align="center">
   <img src="assets/realworld-radar.svg" width="88%" alt="Scores on NIAH-1, NIAH-2, NIAH-3, LCC, and MultiNews relative to standard inference, for Qwen3.5-4B, 9B, and 27B, comparing the basic paradigm, ACE, and ACE+.">
@@ -88,7 +96,15 @@ On NIAH-1, [**ACE**](https://arxiv.org/abs/2610.17686) reaches **at least 91%** 
 <br>
 
 ```bash
-# Coming soon
+# Example: ACE on NIAH-2 with Qwen3.5-4B
+python run.py \
+  --model Qwen/Qwen3.5-4B \
+  --data path/to/niah_single_2.jsonl \
+  --method ace \
+  --out runs/niah_2/ace
+
+# --method: basic, ace, or ace+
+# --data:   path/to/lcc.jsonl for LCC, or path/to/multi_news.jsonl for MultiNews
 ```
 
 </details>
