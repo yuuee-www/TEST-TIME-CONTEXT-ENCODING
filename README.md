@@ -1,31 +1,106 @@
-<h1 align="center">Test-time Context Encoding</h1>
+<h1 align="center">
+  <img src="assets/ttec-authors.gif" width="100%" alt="Test-Time Context Encoding, by Yue Wang, Qizhou Wang, Feng Liu, Gang Niu, Masashi Sugiyama, and Bo Han. The University of Melbourne, RIKEN AIP, The University of Tokyo, and Hong Kong Baptist University. The model answers a question after the original context has been removed.">
+</h1>
 
 <p align="center">
-  Yue Wang &nbsp;·&nbsp; Qizhou Wang &nbsp;·&nbsp; Feng Liu &nbsp;·&nbsp; Gang Niu &nbsp;·&nbsp; Masashi Sugiyama &nbsp;·&nbsp; Bo Han
+  <a href="https://arxiv.org/abs/2610.17686"><img src="https://img.shields.io/badge/arXiv-2610.17686-C4122F.svg" alt="Paper on arXiv"></a>
+  <a href="ced"><img src="https://img.shields.io/badge/Dataset-CED-075DEA.svg" alt="CED dataset"></a>
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2610.17686"><img src="https://img.shields.io/badge/arXiv-2610.17686-B31B1B.svg" alt="Paper on arXiv"></a>
-  <a href="ced"><img src="https://img.shields.io/badge/Dataset-CED-6042A6.svg" alt="CED dataset"></a>
+  <a href="#goal">Goal</a> &nbsp;•&nbsp;
+  <a href="#analysis">Analysis</a> &nbsp;•&nbsp;
+  <a href="#method">Method</a> &nbsp;•&nbsp;
+  <a href="#ced">CED</a> &nbsp;•&nbsp;
+  <a href="#real-world">Real-World</a> &nbsp;•&nbsp;
+  <a href="#citation">Citation</a>
 </p>
 
-Test-time context encoding stores context in temporary weight updates to an off-the-shelf language model. **Addressable Context Encoding (ACE)** pairs each context with a unique identifier that serves as a retrieval cue once the original text and its KV cache are gone.
+<a id="goal"></a>
+<h3><img src="assets/title-goal.svg" width="100%" alt="Goal"></h3>
+
+We want to remove context from the input and encode it into the model weights instead. The encoded model should respond **as if the context were still in the input**.
 
 <p align="center">
-  <img src="illustration_input_state.png" width="36%" alt="Standard inference with context in the input">
-  &nbsp;&nbsp;
-  <img src="illustration_model_state.png" width="44.4%" alt="Test-time context encoding with context stored in the model weights">
+  <img src="assets/advantages.svg" width="100%" alt="Off-the-shelf. Before: Titans: train a new model. Ours: Use the LLM's own ability. Raw context. Before: Distillation: costly Q&amp;As. Ours: Low test-time cost. Context-free input. Before: TTT: capped by the window. Ours: No context window limit.">
 </p>
 
-## Context Encoding Diagnostic (CED)
+<a id="analysis"></a>
+<h3><img src="assets/title-analysis.svg" width="100%" alt="Analysis"></h3>
 
-The four tasks below comprise **700 requests**. Each JSONL file contains one record per line.
+Once we encode the context into the model, we would expect the model to know how to use it, since the knowledge is already there. However, we found that this does not work in practice.
 
-| Task | Requests | Data |
-|---|---:|---|
-| Recall | 200 | [Fictional facts and value questions](ced/recall_recognition.jsonl) |
-| Recognition | 200 | [Same facts, full-statement requests](ced/recall_recognition.jsonl) |
-| Continuation | 200 | [Unanswered factual and arithmetic questions](ced/continuation.jsonl) |
-| Counterfact | 100 | [Counterfactual statements and paired questions](ced/counterfact.jsonl) |
+This may seem weird, but we find similar cases in a comparison we are all familiar with: in-context learning vs. SFT ([Lampinen et al.](https://arxiv.org/abs/2505.00661)).
 
-**Harder tasks.** Recall-Sequential and Recall-Batch share [30 groups of facts](ced/recall_groups.jsonl) with 90 requests each. Counterfact-Dual requires correct answers to both questions in each Counterfact pair.
+<p align="center">
+  <img src="assets/why.svg" width="100%" alt="With one example, in-context learning knows how to use it, while SFT fails once the question changes. SFT needs many variants of the example before the model knows how to use it.">
+</p>
+
+The reason is that, for in-context learning, the original example is still there, and the model only needs to look it up. This is a **retrieval** problem. SFT puts the example into the weights, where the model only **memorizes** the example itself but cannot generalize, so it does not know how to use it. The same happens to our encoded context.
+
+<a id="method"></a>
+<h3><img src="assets/title-method.svg" width="100%" alt="Method"></h3>
+
+So how can we turn pure memorization into **retrieval**? We propose [**Addressable Context Encoding (ACE)**](https://arxiv.org/abs/2610.17686).
+
+During encoding, we give each context a <img src="assets/uid.svg" height="22" align="absmiddle" alt="unique identifier (UID)"> and train the model to recall the context from its <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">. At inference, we remove the context and put the same <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID"> in front of the question. Since the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID"> is tied to the context during encoding, **it works as a key that the model uses to look the context up**.
+
+<p align="center">
+  <img src="assets/method.svg" width="100%" alt="Basic paradigm: train on the context alone; given only the question, nothing is recalled and the answer is USD, which is wrong. ACE: train the model to map the UID to the context; given the UID and the question, the model recalls the context and answers Zambian kwacha, which is correct.">
+</p>
+
+[**ACE+**](https://arxiv.org/abs/2610.17686) further adds **prompting**, a short instruction during inference that tells the model to use the context identified by the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">.
+
+<a id="ced"></a>
+<h3><img src="assets/title-ced.svg" width="100%" alt="CED Results"></h3>
+
+We propose **Context Encoding Diagnostic (CED)**, a controlled benchmark that tests different abilities of [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686): **Recall** (answer from the context), **Recognition** (repeat the context), **Continuation** (answer an encoded question), **Counterfact** (follow the context over prior knowledge), and **Retention** (keep prior knowledge, tested on MMLU). The data is in [`ced/`](ced).
+
+We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) on CED. Both are much better than the basic paradigm at using the encoded context. The average accuracy of [**ACE**](https://arxiv.org/abs/2610.17686) is **more than 4 times** as high for all three models, and about **10 times** as high for Qwen3.5-4B. On Retention, all methods stay close to the original model, so encoding hardly affects what the model already knows.
+
+<p align="center">
+  <img src="assets/results-radar.svg" width="88%" alt="Accuracy (%) on the five CED tasks for Qwen3.5-4B, 9B, and 27B, comparing standard inference, the basic paradigm, ACE, and ACE+. Each axis runs from 0 at the center to 100 at the outer pentagon.">
+</p>
+
+<details>
+<summary><picture><img src="assets/how-to-run.svg" height="34" align="absmiddle" alt="How to run"></picture></summary>
+<br>
+
+```bash
+# Coming soon
+```
+
+</details>
+
+<a id="real-world"></a>
+<h3><img src="assets/title-realworld.svg" width="100%" alt="Real-World Results"></h3>
+
+We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) on three real-world tasks: [needle in a haystack (NIAH)](https://arxiv.org/abs/2404.06654), [code completion (LCC)](https://arxiv.org/abs/2306.14893), and [news summarization (MultiNews)](https://arxiv.org/abs/1906.01749).
+
+On NIAH-1, [**ACE**](https://arxiv.org/abs/2610.17686) reaches **at least 91%** for all three Qwen3.5 models. On the harder NIAH-2 and NIAH-3, the basic paradigm gets **at most 9%**, while [**ACE**](https://arxiv.org/abs/2610.17686) reaches **up to 58%**. On LCC and MultiNews, both [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arxiv.org/abs/2610.17686) are **better than the basic paradigm** for all three models. The figure shows the scores relative to standard inference (100), which keeps the context in the input.
+
+<p align="center">
+  <img src="assets/realworld-radar.svg" width="88%" alt="Scores on NIAH-1, NIAH-2, NIAH-3, LCC, and MultiNews relative to standard inference, for Qwen3.5-4B, 9B, and 27B, comparing the basic paradigm, ACE, and ACE+.">
+</p>
+
+<details>
+<summary><picture><img src="assets/how-to-run.svg" height="34" align="absmiddle" alt="How to run"></picture></summary>
+<br>
+
+```bash
+# Coming soon
+```
+
+</details>
+
+<a id="citation"></a>
+<h3><img src="assets/title-citation.svg" width="100%" alt="Citation"></h3>
+
+```bibtex
+@inproceedings{wang2027testtime,
+  title     = {Test-time Context Encoding},
+  author    = {Wang, Yue and Wang, Qizhou and Liu, Feng and Niu, Gang and Sugiyama, Masashi and Han, Bo},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027}
+}
+```
