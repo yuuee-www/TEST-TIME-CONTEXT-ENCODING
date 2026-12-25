@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.17686"><img src="https://img.shields.io/badge/arXiv-2610.17686-C4122F.svg" alt="Paper on arXiv"></a>
-  <a href="ced"><img src="https://img.shields.io/badge/Dataset-CED-075DEA.svg" alt="CED dataset"></a>
+  <a href="dataset/ced"><img src="https://img.shields.io/badge/Dataset-CED-075DEA.svg" alt="CED dataset"></a>
 </p>
 
 <p align="center">
@@ -54,7 +54,7 @@ During encoding, we give each context a <img src="assets/uid.svg" height="22" al
 <a id="ced"></a>
 <h3><img src="assets/title-ced.svg" width="100%" alt="CED Results"></h3>
 
-We propose **Context Encoding Diagnostic (CED)**, a controlled benchmark that tests different abilities of <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a>: **Recall** (answer from the context), **Recognition** (repeat the context), **Continuation** (answer an encoded question), **Counterfact** (follow the context over prior knowledge), and **Retention** (keep prior knowledge, tested on MMLU). The data is in [`ced/`](ced).
+We propose **Context Encoding Diagnostic (CED)**, a controlled benchmark that tests different abilities of <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a>: **Recall** (answer from the context), **Recognition** (repeat the context), **Continuation** (answer an encoded question), **Counterfact** (follow the context over prior knowledge), and **Retention** (keep prior knowledge, tested on MMLU). The data is in [`dataset/ced/`](dataset/ced).
 
 We tested <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> and <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> on CED. Both are much better than the basic paradigm at using the encoded context. The average accuracy of <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" height="22" align="absmiddle" alt="ACE"></a> is **more than 4 times** as high for all three models, and about **10 times** as high for Qwen3.5-4B. On Retention, all methods stay close to the original model.
 
@@ -68,14 +68,14 @@ We tested <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" h
 
 ```bash
 # Example: ACE on Recall and Recognition with Qwen3.5-4B
-python run.py \
+python source_code/run.py \
   --model Qwen/Qwen3.5-4B \
-  --data ced/recall_recognition.jsonl \
+  --data dataset/ced/recall_recognition.jsonl \
   --method ace \
   --out runs/ced/ace
 
 # --method: basic, ace, or ace+
-# --data:   ced/recall_recognition.jsonl, ced/continuation.jsonl, or ced/counterfact.jsonl
+# --data:   recall_recognition.jsonl, continuation.jsonl, or counterfact.jsonl in dataset/ced/
 ```
 
 </details>
@@ -97,7 +97,7 @@ On NIAH-1, <a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace.svg" 
 
 ```bash
 # Example: ACE on NIAH-2 with Qwen3.5-4B
-python run.py \
+python source_code/run.py \
   --model Qwen/Qwen3.5-4B \
   --data path/to/niah_single_2.jsonl \
   --method ace \
