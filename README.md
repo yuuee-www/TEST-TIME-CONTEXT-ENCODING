@@ -63,7 +63,7 @@ We tested [**ACE**](https://arxiv.org/abs/2610.17686) and [**ACE+**](https://arx
 </p>
 
 <details>
-<summary><picture><img src="assets/how-to-run.svg" height="34" align="absmiddle" alt="How to run"></picture></summary>
+<summary><picture><img src="assets/how-to-run.svg" height="25" align="absmiddle" alt="How to run"></picture></summary>
 <br>
 
 ```bash
@@ -84,7 +84,7 @@ On NIAH-1, [**ACE**](https://arxiv.org/abs/2610.17686) reaches **at least 91%** 
 </p>
 
 <details>
-<summary><picture><img src="assets/how-to-run.svg" height="34" align="absmiddle" alt="How to run"></picture></summary>
+<summary><picture><img src="assets/how-to-run.svg" height="25" align="absmiddle" alt="How to run"></picture></summary>
 <br>
 
 ```bash
