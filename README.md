@@ -49,7 +49,7 @@ During encoding, we give each context a <img src="assets/uid.svg" height="22" al
   <img src="assets/method.svg" width="100%" alt="Basic paradigm: train on the context alone; given only the question, nothing is recalled and the answer is USD, which is wrong. ACE: train the model to map the UID to the context; given the UID and the question, the model recalls the context and answers Zambian kwacha, which is correct.">
 </p>
 
-<a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> further adds **prompting**, a short instruction during inference that tells the model to use the context identified by the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">.
+<a href="https://arxiv.org/abs/2610.17686"><img src="assets/ace-plus.svg" height="22" align="absmiddle" alt="ACE+"></a> further adds **prompting**, a short instruction during inference that tells the model how to use the context identified by the <img src="assets/uid-short.svg" height="22" align="absmiddle" alt="UID">.
 
 <a id="ced"></a>
 <h3><img src="assets/title-ced.svg" width="100%" alt="CED Results"></h3>
