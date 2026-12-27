@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/ttec-authors.gif" width="100%" alt="Test-Time Context Encoding, by Yue Wang, Qizhou Wang, Feng Liu, Gang Niu, Masashi Sugiyama, and Bo Han. The University of Melbourne, RIKEN AIP, The University of Tokyo, and Hong Kong Baptist University. The model answers a question after the original context has been removed.">
+  <img src="assets/ttec-authors.gif" width="100%" alt="Test-Time Context Encoding, by Yue Wang, Qizhou Wang, Feng Liu, Gang Niu, Masashi Sugiyama, and Bo Han. The University of Melbourne, Hong Kong Baptist University, RIKEN AIP, and The University of Tokyo. The model answers a question after the original context has been removed.">
 </h1>
 
 <p align="center">
