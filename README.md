@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2610.17686"><img src="https://img.shields.io/badge/arXiv-2610.17686-C4122F.svg" alt="Paper on arXiv"></a>
   <a href="dataset/ced"><img src="https://img.shields.io/badge/Dataset-CED-075DEA.svg" alt="CED dataset"></a>
+  <a href="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING/"><img src="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING.svg?label=Views&amp;color=0b192e" alt="Page views"></a>
 </p>
 
 <p align="center">
@@ -120,7 +121,3 @@ python source_code/run.py \
   year      = {2027}
 }
 ```
-
-<p align="center">
-  <a href="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING/"><img src="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING.svg?label=views&amp;color=075dea&amp;labelColor=0b192e" alt="Page views"></a>
-</p>
