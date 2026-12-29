@@ -120,3 +120,7 @@ python source_code/run.py \
   year      = {2027}
 }
 ```
+
+<p align="center">
+  <a href="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING/"><img src="https://hits.sh/github.com/yuuee-www/TEST-TIME-CONTEXT-ENCODING.svg?label=views&amp;color=075dea&amp;labelColor=0b192e" alt="Page views"></a>
+</p>
